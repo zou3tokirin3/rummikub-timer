@@ -22,3 +22,9 @@ pnpm run test
 バージョンは `1.0.1` です。1分以上は `1:00`、1分未満は秒だけ（`45`、`5`、`0`）を表示します。表示枠と文字サイズは固定し、桁数が変わっても中央に揃えます。外部依存は Google Fonts と kininaru の script です。設定ダイアログの説明の下に「不具合・気になる所を送る」の入口を置き、暗色テーマと `data-history="dialog"` を使っています。kininaru が読めないオフライン環境でも、タイマーは動作します。
 
 報告の送信を有効にするには、公開先を決めてその URL のオリジンを kininaru の `ALLOWED_ORIGINS` に登録してください。ローカルの確認では送信せず、入口と報告画面を開くところまで検証します。`pnpm run test` は外部 script を遮断したタイマーの確認に加え、公開中の kininaru script を取得して画面の組み合わせを検証するため、実行時にネット接続が必要です。
+
+公開先: https://rummikub-timer.zou3tokirin3.workers.dev
+
+GitHub: https://github.com/zou3tokirin3/rummikub-timer
+
+`pnpm exec wrangler deploy` で静的アセットだけの Worker を公開します。Wrangler は `scripts/prepare-assets.mjs` で `index.html` だけを `.deploy/` にコピーして配信します。開発用ファイルや秘密の値は配信しません。認証はローカルの Wrangler ログインを使い、GitHub Actions による自動公開は設定していません。kininaru の許可オリジンは `https://rummikub-timer.zou3tokirin3.workers.dev` です。

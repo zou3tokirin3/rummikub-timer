@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rummikub-timer",
+  "compatibility_date": "2026-12-02",
+  "build": { "command": "node scripts/prepare-assets.mjs" },
+  "assets": { "directory": "./.deploy" },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+}
