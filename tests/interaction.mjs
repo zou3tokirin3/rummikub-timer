@@ -65,6 +65,8 @@ try {
       let turns = 0;
       const expectTurn = async () => {
         turns++;
+        // Assert the visible outcome after browser input has been dispatched.
+        await page.waitForFunction((player) => document.getElementById('status').textContent.includes(`プレイヤー${player}`), (turns - 1) % 4 + 1, { timeout: 3000 });
         assert.match(await page.locator('#status').textContent(), new RegExp(`プレイヤー${(turns - 1) % 4 + 1}`), `${name}: turn ${turns}`);
         const tones = await page.evaluate(() => window.tones.filter((hz) => hz === 523 || hz === 784));
         assert.deepEqual(tones, Array.from({ length: turns }, () => [523, 784]).flat(), `${name}: one pass sound per gesture`);
@@ -129,6 +131,7 @@ try {
         for (const player of [1, 2]) {
           if (options.hasTouch) await failurePage.locator('#tile').tap();
           else await failurePage.locator('#tile').click();
+          await failurePage.waitForFunction((text) => document.getElementById('status').textContent.includes(text), fault === 'players-off' ? `${player}ターン目` : `プレイヤー${player}`, { timeout: 3000 });
           assert.match(await failurePage.locator('#status').textContent(), new RegExp(fault === 'players-off' ? `${player}ターン目` : `プレイヤー${player}`), `${name}: ${fault} must not block turn ${player}`);
         }
         assert.equal(await failurePage.locator('#tile').getAttribute('data-state'), 'running');
