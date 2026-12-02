@@ -176,7 +176,7 @@ body{padding:0;cursor:pointer;touch-action:manipulation}main{max-width:none;min-
       && (touchClick.target === event.target || touchClick.target.contains(event.target) || event.target.contains?.(touchClick.target));
     touchClick = undefined;
     if (!pairedTouch && isTurnTarget(event.target)) next();
-  });
+  }, { capture: true });
   $('reset').addEventListener('click', reset);
   $('settings-open').addEventListener('click', () => $('settings-dialog').showModal());
   $('settings-close').addEventListener('click', () => $('settings-dialog').close());
