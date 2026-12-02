@@ -1,5 +1,5 @@
 ラミーキューブ ターンタイマー 実装仕様書
-成果物は単一の自己完結した index.html(HTML+CSS+JS全部入り、外部依存はGoogle FontsのWebフォントのみ)。 サーバー不要・オフライン動作・スマホ縦持ち想定。
+成果物は単一の index.html(HTML+CSS+JS全部入り、外部依存はGoogle FontsのWebフォントとkininaruのscript)。 サーバー不要・タイマーはオフライン動作・スマホ縦持ち想定。kininaruは設定ダイアログ内の入口から開く任意のバグ報告機能で、読み込みに失敗してもタイマーは動作する。
 
 ### 1. 製品概要
 目的: ボードゲーム「ラミーキューブ(Rummikub)」の1ターン制限時間(標準1分)を計る、ゲーム卓の中央に置くためのWebタイマー。
@@ -136,4 +136,4 @@
 - setInterval(1000)ではなく100msループ+絶対時刻。
 - 残り秒の表示はMath.ceil。
 - チップ/トグルの状態反映はイベント委譲で(closest(".chip"))。
-- 外部依存はWebフォントのみ。フォントが読めない環境でもフォールバック(Hiragino Kaku Gothic ProN, sans-serif)で崩れないようにする。
+- 外部依存はWebフォントとkininaruのscript。フォントが読めない環境でもフォールバック(Hiragino Kaku Gothic ProN, sans-serif)で崩れないようにする。kininaruが読めない環境でもタイマーの操作・設定・計時はそのまま動く。

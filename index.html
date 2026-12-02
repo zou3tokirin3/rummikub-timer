@@ -31,7 +31,9 @@ body{padding:0;cursor:pointer;touch-action:manipulation}main{max-width:none;min-
 <div class="row"><span class="row-label" id="penalty-label">ペナルティ <small>（山から3枚）</small></span><button class="switch" role="switch" aria-labelledby="penalty-label" data-toggle="penalty"></button></div>
 <div class="row"><span class="row-label" id="voice-label">音声読み上げ</span><button class="switch" role="switch" aria-labelledby="voice-label" data-toggle="voice"></button></div>
 </section><footer><p>画面をタップすると、次の人のターンが始まります。</p><p>左上の ❚❚ でひと休み。もう一度押すと再開します。</p><p>設定を開いている間もタイマーは進みます。</p><p>音が出せる環境で、端末の音量を調整してお使いください。</p></footer>
+<div id="feedback-slot" style="margin-top:20px;--kininaru-accent:#e8d7a9"></div>
 </dialog>
+<script src="https://kininaru.zou3tokirin3.workers.dev/widget/v1.js" defer data-app="rummikub-timer" data-version="1.0.0" data-entry="slot" data-slot="#feedback-slot" data-history="dialog" data-theme="dark" data-lang="ja"></script>
 <script>
 (() => {
   const defaults = { limit: 60, players: 0, tick: true, penalty: true, voice: true };

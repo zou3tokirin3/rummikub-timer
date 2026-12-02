@@ -5,9 +5,18 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch();
 const shots = '/tmp/rummikub-shots';
 await mkdir(shots, { recursive: true });
-async function setup(saved) {
+const widgetUrl = 'https://kininaru.zou3tokirin3.workers.dev/widget/v1.js';
+async function setup(saved, widgetSource) {
   const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
+  await page.route(widgetUrl, (route) => widgetSource ? route.fulfill({ contentType: 'application/javascript', body: widgetSource }) : route.abort());
+  await page.route('**/v1/items', (route) => { throw new Error(`Unexpected report submission: ${route.request().url()}`); });
   await page.addInitScript((value) => {
+    const attachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (options) {
+      const root = attachShadow.call(this, options);
+      if (this.localName === 'kininaru-box') window.feedbackShadow = root;
+      return root;
+    };
     if (value) localStorage.setItem('rkTimer', JSON.stringify(value));
     window.events = []; window.fakeNow = 100000; window.resumeCount = 0; window.storageWrites = 0;
     const setItem = Storage.prototype.setItem;
@@ -159,5 +168,32 @@ for (const activation of ['touchend', 'click']) {
   assert.equal(await activationPage.evaluate(() => window.events.filter((e) => e.volume === 0).length), 1);
   await activationPage.close();
 }
+// Use the deployed widget unchanged; never submit a report from this test.
+const widgetRequest = await browser.newContext();
+const response = await widgetRequest.request.get(widgetUrl);
+assert.equal(response.ok(), true);
+const feedback = await setup({ limit: 60, players: 3, tick: true, penalty: true, voice: true }, await response.text());
+await widgetRequest.close();
+await feedback.locator('#tile').click();
+await feedback.locator('#settings-open').click();
+await feedback.waitForFunction(() => window.Kininaru && document.querySelector('#feedback-slot kininaru-box'));
+assert.equal(await feedback.evaluate(() => window.feedbackShadow.querySelector('.fab') === null), true);
+await feedback.screenshot({ path: `${shots}/375-settings.png` });
+await feedback.locator('#feedback-slot kininaru-box').click();
+assert.equal(await feedback.evaluate(() => window.feedbackShadow.querySelector('dialog').open), true);
+await feedback.evaluate(() => window.feedbackShadow.querySelector('textarea').focus());
+await feedback.keyboard.type('表示について気になったところ');
+await feedback.evaluate(() => window.feedbackShadow.querySelector('[data-kind="trouble"]').click());
+assert.match(await feedback.locator('#status').textContent(), /プレイヤー1/);
+await feedback.screenshot({ path: `${shots}/375-kininaru.png` });
+await feedback.keyboard.press('Escape');
+assert.equal(await feedback.evaluate(() => window.feedbackShadow.querySelector('dialog').open), false);
+assert.equal(await feedback.locator('#settings-dialog').evaluate((d) => d.open), true);
+assert.match(await feedback.locator('#status').textContent(), /プレイヤー1/);
+await feedback.locator('#settings-close').click();
+assert.match(await feedback.locator('#status').textContent(), /プレイヤー1/);
+await feedback.mouse.click(20, 200);
+assert.match(await feedback.locator('#status').textContent(), /プレイヤー2/);
+await feedback.close();
 await browser.close();
 console.log(`Acceptance checks passed: broad surface, modal isolation, corner bounds, turns, pause, absolute time, sounds, speech, storage, 363 digit bounds; screenshots: ${shots}`);
