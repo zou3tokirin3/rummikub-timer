@@ -9,14 +9,16 @@ async function setup(saved) {
   const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
   await page.addInitScript((value) => {
     if (value) localStorage.setItem('rkTimer', JSON.stringify(value));
-    window.events = []; window.fakeNow = 100000;
+    window.events = []; window.fakeNow = 100000; window.resumeCount = 0; window.storageWrites = 0;
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (...args) { window.storageWrites++; return setItem.apply(this, args); };
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
     Date.now = () => window.fakeNow;
     window.setInterval = (fn) => { window.timerTick = fn; return 1; };
     Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, addEventListener() {}, getVoices: () => [{ lang: 'ja-JP', name: 'Japanese' }], speak: (u) => window.events.push({ speech: u.text, volume: u.volume, lang: u.lang }) } });
     window.AudioContext = class {
       currentTime = 0; destination = {};
-      resume() { return Promise.resolve(); }
+      resume() { window.resumeCount++; return Promise.resolve(); }
       createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }; }
       createOscillator() { const o = { frequency: {}, connect() {}, start(t) { window.events.push({ hz: o.frequency.value, type: o.type, start: t }); }, stop() {} }; return o; }
     };
@@ -37,6 +39,16 @@ assert.equal(await page.evaluate(() => window.events.filter((e) => e.speech === 
 await page.screenshot({ path: `${shots}/375-running.png` });
 await advance(page, 10.2);
 assert.equal(await page.locator('#digits').textContent(), '0:50');
+const savedSettings = await page.evaluate(() => localStorage.getItem('rkTimer'));
+const storageWrites = await page.evaluate(() => window.storageWrites);
+for (const selector of ['[data-setting="limit"] [data-value="60"]', '[data-setting="players"] [data-value="3"]']) {
+  await page.locator(selector).click();
+  assert.equal(await page.locator('#tile').getAttribute('data-state'), 'running');
+  assert.equal(await page.locator('#digits').textContent(), '0:50');
+  assert.match(await page.locator('#status').textContent(), /プレイヤー1/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('rkTimer')), savedSettings);
+  assert.equal(await page.evaluate(() => window.storageWrites), storageWrites);
+}
 await page.locator('#pause').click();
 await page.screenshot({ path: `${shots}/375-paused.png` });
 const utterances = await page.evaluate(() => window.events.filter((e) => e.speech).length);
@@ -103,5 +115,17 @@ assert.equal(await restored.evaluate(() => {
   return a.left >= b.left && a.right <= b.right;
 }), true);
 assert.deepEqual(errors, []);
+for (const activation of ['touchend', 'click']) {
+  const activationPage = await setup();
+  await activationPage.evaluate((type) => {
+    document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    document.dispatchEvent(new Event(type));
+    document.dispatchEvent(new Event('touchend'));
+    document.dispatchEvent(new Event('click'));
+  }, activation);
+  assert.equal(await activationPage.evaluate(() => window.resumeCount), 1);
+  assert.equal(await activationPage.evaluate(() => window.events.filter((e) => e.volume === 0).length), 1);
+  await activationPage.close();
+}
 await browser.close();
 console.log(`Acceptance checks passed: turns, pause, absolute time, sounds, speech, storage, 242 digit bounds; screenshots: ${shots}`);
