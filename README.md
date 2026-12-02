@@ -8,12 +8,16 @@
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium webkit
 pnpm run check
 pnpm run test
 ```
 
 `check` は HTML 内の JavaScript を取り出して Biome と `new Function()` で検査します。`test` は Chromium で時刻と音声・効果音APIをスタブし、操作・絶対時刻・設定・数字の収まりを検証します。スクリーンショットは `/tmp/rummikub-shots/` に保存します。
+
+`test:interaction` は iPhone SE 相当の WebKit（タッチ）と Chromium（クリック）で、本物の公開 kininaru script を読み込み、交代とパス音の回数を検証します。設定・報告画面を閉じた後、一時停止後、時間切れ後、横画面、互換 click が届かない場合も含みます。`TIMER_URL=https://rummikub-timer.zou3tokirin3.workers.dev pnpm run test:interaction` で公開版にも同じ確認を行えます。報告の送信はしません。
+
+交代はタッチ完了でも処理し、その後の互換 click を1回だけ除外します。click のみに依存した旧実装では、iOS で互換 click が届かない場合に交代できませんでした。通常操作での公開版の不具合は自動検証では再現できていないため、この変更は当該経路への対策です。
 
 仕様原文は [docs/spec.md](docs/spec.md) にあります。「のこり30秒」は60秒設定だけで読み上げます。プレイヤー数の変更は進行をリセットし、次のタップがプレイヤー1になります。横画面では数字も画面の高さに合わせて縮めます。
 

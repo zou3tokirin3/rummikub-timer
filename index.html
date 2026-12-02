@@ -152,9 +152,30 @@ body{padding:0;cursor:pointer;touch-action:manipulation}main{max-width:none;min-
     }
     lastSec = sec; render();
   }
-  document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || $('settings-dialog').open || event.target.closest('#controls, dialog')) return;
+  function isTurnTarget(target) {
+    return target instanceof Element && !$('settings-dialog').open && !target.closest('#controls, dialog, kininaru-box');
+  }
+  // iOS may omit the compatibility click after a touch. Complete real taps
+  // directly, then consume their click so a gesture never advances twice.
+  let touchStart, touchClick;
+  document.addEventListener('touchstart', (event) => {
+    touchStart = event.touches.length === 1 && isTurnTarget(event.target)
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY, target: event.target } : undefined;
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { touchStart = undefined; }, { passive: true });
+  document.addEventListener('touchend', (event) => {
+    const start = touchStart; touchStart = undefined;
+    const end = event.changedTouches?.[0];
+    if (!start || event.touches.length || !end || !isTurnTarget(event.target)
+      || Math.hypot(end.clientX - start.x, end.clientY - start.y) > 12) return;
+    touchClick = { target: event.target, time: event.timeStamp };
     next();
+  }, { passive: true });
+  document.addEventListener('click', (event) => {
+    const pairedTouch = touchClick && event.detail !== 0 && event.timeStamp - touchClick.time < 750
+      && (touchClick.target === event.target || touchClick.target.contains(event.target) || event.target.contains?.(touchClick.target));
+    touchClick = undefined;
+    if (!pairedTouch && isTurnTarget(event.target)) next();
   });
   $('reset').addEventListener('click', reset);
   $('settings-open').addEventListener('click', () => $('settings-dialog').showModal());
