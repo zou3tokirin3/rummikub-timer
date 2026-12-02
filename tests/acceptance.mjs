@@ -52,13 +52,14 @@ assert.match(await page.locator('#status').textContent(), /プレイヤー1/);
 assert.equal(await page.evaluate(() => window.events.filter((e) => e.speech === 'プレイヤー1、どうぞ').length), 1);
 await page.screenshot({ path: `${shots}/375-running.png` });
 await advance(page, 10.2);
-assert.equal(await page.locator('#digits').textContent(), '0:50');
+assert.equal(await page.locator('#digits').textContent(), '50');
+await page.screenshot({ path: `${shots}/375-running.png` });
 const savedSettings = await page.evaluate(() => localStorage.getItem('rkTimer'));
 const storageWrites = await page.evaluate(() => window.storageWrites);
 for (const selector of ['[data-setting="limit"] [data-value="60"]', '[data-setting="players"] [data-value="3"]']) {
   await setting(page, selector);
   assert.equal(await page.locator('#tile').getAttribute('data-state'), 'running');
-  assert.equal(await page.locator('#digits').textContent(), '0:50');
+  assert.equal(await page.locator('#digits').textContent(), '50');
   assert.match(await page.locator('#status').textContent(), /プレイヤー1/);
   assert.equal(await page.evaluate(() => localStorage.getItem('rkTimer')), savedSettings);
   assert.equal(await page.evaluate(() => window.storageWrites), storageWrites);
@@ -74,10 +75,10 @@ assert.equal(await page.locator('#tile').getAttribute('data-state'), 'paused');
 await page.keyboard.press('Space');
 assert.equal(await page.locator('#tile').getAttribute('data-state'), 'running');
 await advance(page, 30);
-assert.equal(await page.locator('#digits').textContent(), '0:20');
+assert.equal(await page.locator('#digits').textContent(), '20');
 await advance(page, 21);
 await page.screenshot({ path: `${shots}/375-expired.png` });
-assert.equal(await page.locator('#digits').textContent(), '0:00');
+assert.equal(await page.locator('#digits').textContent(), '0');
 assert.match(await page.locator('#status').textContent(), /山から3枚/);
 for (const player of [2, 3, 1, 2]) { await page.locator('#tile').click(); assert.match(await page.locator('#status').textContent(), new RegExp(`プレイヤー${player}`)); }
 assert.equal(await page.evaluate(() => window.events.filter((e) => e.hz === 523).length), 5);
@@ -103,13 +104,28 @@ assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('rkTimer'
 for (const [width, height] of [[375, 900], [812, 375], [1280, 900]]) {
   await page.setViewportSize({ width, height });
   await setting(page, '[data-setting="limit"] [data-value="120"]');
-  for (let sec = 0; sec <= 120; sec++) {
-    const fits = await page.evaluate((s) => {
-      const d = document.getElementById('digits'); d.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  await page.locator('#tile').click();
+  let baseline;
+  for (let sec = 120; sec >= 0; sec--) {
+    if (sec < 120) await advance(page, 1);
+    const metrics = await page.evaluate(() => {
+      const d = document.getElementById('digits');
       const a = d.getBoundingClientRect(), b = document.getElementById('tile').getBoundingClientRect();
-      return a.left >= b.left + 8 && a.right <= b.right - 8 && a.top >= b.top && a.bottom <= b.bottom;
-    }, sec); assert.equal(fits, true, `${width}px ${sec} fits`);
+      const range = document.createRange(); range.selectNodeContents(d);
+      const text = range.getBoundingClientRect();
+      return { text: d.textContent, fits: text.left >= b.left + 8 && text.right <= b.right - 8 && text.top >= b.top && text.bottom <= b.bottom,
+        box: [a.width, a.height, a.left + a.width / 2 - b.left, a.top + a.height / 2 - b.top].map((n) => Math.round(n * 10) / 10), font: getComputedStyle(d).fontSize };
+    });
+    assert.equal(metrics.text, sec < 60 ? String(sec) : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
+    assert.equal(metrics.fits, true, `${width}px ${sec} fits`);
+    baseline ??= metrics;
+    assert.deepEqual(metrics.box, baseline.box, `${width}px ${sec} stable box`);
+    assert.equal(metrics.font, baseline.font, `${width}px ${sec} stable font`);
+    if (sec === 5 && width === 375) await page.screenshot({ path: `${shots}/375-five-seconds.png` });
   }
+  await page.locator('#reset').click();
+  await page.locator('#tile').click();
+  await advance(page, 75);
   if (width === 1280) await page.screenshot({ path: `${shots}/desktop.png` });
   if (height === 375) await page.screenshot({ path: `${shots}/landscape.png` });
   await page.locator('#tile').click();
