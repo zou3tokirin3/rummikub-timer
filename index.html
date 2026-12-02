@@ -10,23 +10,24 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{font-family:"M PLUS Rounded 1c","Hiragino Kaku Gothic ProN",sans-serif;color:#f6f1e4;background:#12392b;font-synthesis:none;color-scheme:dark;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#2e6248 0,#174430 46%,#102e24 100%);padding:max(26px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}main{max-width:460px;margin:auto;text-align:center}header{margin-bottom:25px}.brand{font-size:11px;letter-spacing:.24em;color:#d4ad79;margin:0 0 8px}h1{font-size:14px;font-weight:500;letter-spacing:.09em;margin:0}h1:before,h1:after{content:"";display:inline-block;width:20px;height:1px;background:#a7b7a0;vertical-align:middle;margin:0 10px;opacity:.45}
-button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #f1c761;outline-offset:5px}.tile-wrap{position:relative;width:min(78vw,320px,58dvh);aspect-ratio:1.12;margin:auto auto 28px}.tile{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px solid #fff8de;border-radius:18px;background:linear-gradient(135deg,#fffbed,#f6f1e4 60%,#eae3d4);color:#1c1c1c;box-shadow:0 14px 0 #b7aa8d,0 20px 25px #0006;transition:transform .08s,box-shadow .08s}.tile:active{transform:translateY(9px);box-shadow:0 5px 0 #b7aa8d,0 9px 12px #0005}.engraving{position:absolute;top:20px;left:23px;font-size:11px;letter-spacing:.25em;color:#9a907c;font-weight:900}.digits{width:calc(100% - 18px);height:1.25em;text-align:center;font-size:min(29vw,116px,21dvh);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.065em;line-height:1.25;padding-right:.065em;white-space:nowrap}.guide{position:absolute;bottom:20px;right:19px;font-size:10px;color:#776e5d;letter-spacing:.03em} .tile[data-state="paused"] .digits{color:#2869a7}.tile[data-tone="warning"] .digits{color:#cd671b}.tile[data-tone="danger"] .digits{color:#c73b32}.status{height:48px;margin:0;font-size:14px;display:flex;align-items:center;justify-content:center;color:#f1e8ce} .settings{border-top:1px solid #c9d6bd33;border-bottom:1px solid #c9d6bd33;padding:18px 0 13px}.settings-title{text-align:left;font-size:10px;letter-spacing:.2em;color:#b6c7b3;margin:0 0 13px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:43px}.row-label{font-size:12px;text-align:left}.row-label small{font-size:10px;color:#bac8b3}.chips{display:flex;gap:5px}.chip{border:1px solid #a6b69c44;color:#c4d1ba;background:transparent;border-radius:6px;font-size:11px;padding:7px 9px}.chip[aria-pressed="true"]{background:#efe3c7;color:#234331;border-color:#efe3c7;font-weight:900}.switch{width:42px;height:24px;border-radius:20px;border:1px solid #a4b39955;background:#183e2d;padding:3px}.switch:after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#adc0a6;transition:transform .15s}.switch[aria-checked="true"]{background:#d8c48f}.switch[aria-checked="true"]:after{background:#294831;transform:translateX(17px)}footer{font-size:10px;line-height:1.95;color:#b2c3ae;padding-top:18px;letter-spacing:.035em}footer p{margin:0}.shake{animation:shake .4s ease-in-out 2}@keyframes shake{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}@media(max-width:350px){.chip{padding:7px 6px}h1:before,h1:after{width:9px;margin:0 5px}}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#2e6248 0,#174430 46%,#102e24 100%);padding:max(26px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}main{max-width:460px;margin:auto;text-align:center}
+button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #f1c761;outline-offset:5px}.tile-wrap{position:relative;width:min(78vw,320px,58dvh);aspect-ratio:1.12;margin:auto auto 28px}.tile{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px solid #fff8de;border-radius:18px;background:linear-gradient(135deg,#fffbed,#f6f1e4 60%,#eae3d4);color:#1c1c1c;box-shadow:0 14px 0 #b7aa8d,0 20px 25px #0006;transition:transform .08s,box-shadow .08s}.tile:active{transform:translateY(9px);box-shadow:0 5px 0 #b7aa8d,0 9px 12px #0005}.digits{width:calc(100% - 18px);height:1.25em;text-align:center;font-size:min(29vw,116px,21dvh);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.065em;line-height:1.25;padding-right:.065em;white-space:nowrap} .tile[data-state="paused"] .digits{color:#2869a7}.tile[data-tone="warning"] .digits{color:#cd671b}.tile[data-tone="danger"] .digits{color:#c73b32}.status{height:48px;margin:0;font-size:14px;display:flex;align-items:center;justify-content:center;color:#f1e8ce} .settings{border-top:1px solid #c9d6bd33;border-bottom:1px solid #c9d6bd33;padding:18px 0 13px}.settings-title{text-align:left;font-size:10px;letter-spacing:.2em;color:#b6c7b3;margin:0 0 13px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:43px}.row-label{font-size:12px;text-align:left}.row-label small{font-size:10px;color:#bac8b3}.chips{display:flex;gap:5px}.chip{border:1px solid #a6b69c44;color:#c4d1ba;background:transparent;border-radius:6px;font-size:11px;padding:7px 9px}.chip[aria-pressed="true"]{background:#efe3c7;color:#234331;border-color:#efe3c7;font-weight:900}.switch{width:42px;height:24px;border-radius:20px;border:1px solid #a4b39955;background:#183e2d;padding:3px}.switch:after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#adc0a6;transition:transform .15s}.switch[aria-checked="true"]{background:#d8c48f}.switch[aria-checked="true"]:after{background:#294831;transform:translateX(17px)}footer{font-size:10px;line-height:1.95;color:#b2c3ae;padding-top:18px;letter-spacing:.035em}footer p{margin:0}.shake{animation:shake .4s ease-in-out 2}@keyframes shake{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}@media(max-width:350px){.chip{padding:7px 6px}}
 /* The table surface is the turn target; controls stay at the edges. */
-body{padding:0;cursor:pointer;touch-action:manipulation}main{max-width:none;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 18px 76px;gap:0}header{position:absolute;top:max(78px,calc(env(safe-area-inset-top) + 68px));left:12px;right:12px;margin:0}.tile-wrap{margin:28px auto 20px}.status{flex-shrink:0}.corner{position:fixed;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid #bdcbb455;background:#183d30;color:#efe5cb;z-index:2;font-size:21px;cursor:pointer}.corner[hidden]{display:none}#pause{top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));bottom:auto}#settings-open{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}#reset{bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));font-size:23px}.surface-hint{position:absolute;bottom:max(30px,calc(env(safe-area-inset-bottom) + 20px));left:20px;right:80px;text-align:left;color:#b5c5af;font-size:11px;pointer-events:none}dialog{cursor:default;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:22px;border:1px solid #758b6d;border-radius:20px;background:#193e30;color:#f6f1e4;box-shadow:0 24px 90px #0008;overflow:auto}dialog::backdrop{background:#061a13bb;backdrop-filter:blur(5px)}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.sheet-head h2{font-size:17px;margin:0}.sheet-close{width:44px;height:44px;border-radius:50%;border:1px solid #a6b69c55;background:transparent;color:#eee4cc;font-size:22px}.settings{padding-top:14px}.settings-title{display:none}dialog footer{text-align:left}.row{min-height:50px}dialog .chip{min-height:40px}dialog .switch{min-width:44px;min-height:28px}dialog .switch[aria-checked="true"]:after{transform:translateX(19px)}@media(max-height:500px){main{padding:52px 18px 38px}header{top:16px;left:80px;right:80px}.brand{margin-bottom:3px}h1{font-size:11px}.tile-wrap{margin:18px auto 8px}.status{height:32px;font-size:12px}.surface-hint{font-size:10px;bottom:16px}}@media(max-width:350px){dialog{padding:14px}.chip{padding:7px 5px}}
+body{padding:0;cursor:pointer;touch-action:manipulation}main{max-width:none;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 18px 76px;gap:0}.tile-wrap{margin:28px auto 20px}.status{flex-shrink:0}.corner{position:fixed;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid #bdcbb455;background:#183d30;color:#efe5cb;z-index:2;font-size:21px;cursor:pointer}.corner[hidden]{display:none}#pause{top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));bottom:auto}#settings-open{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}#reset{bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));font-size:23px}dialog{cursor:default;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:22px;border:1px solid #758b6d;border-radius:20px;background:#193e30;color:#f6f1e4;box-shadow:0 24px 90px #0008;overflow:auto}dialog::backdrop{background:#061a13bb;backdrop-filter:blur(5px)}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.sheet-head h2{font-size:17px;margin:0}.sheet-close{width:44px;height:44px;border-radius:50%;border:1px solid #a6b69c55;background:transparent;color:#eee4cc;font-size:22px}.settings{padding-top:14px}.settings-title{display:none}dialog footer{text-align:left}.row{min-height:50px}dialog .chip{min-height:40px}dialog .switch{min-width:44px;min-height:28px}dialog .switch[aria-checked="true"]:after{transform:translateX(19px)}@media(max-height:500px){main{padding:52px 18px 38px}.tile-wrap{margin:18px auto 8px}.status{height:32px;font-size:12px}}@media(max-width:350px){dialog{padding:14px}.chip{padding:7px 5px}}
 @media(prefers-reduced-motion:reduce){*::before{animation:none!important;transition:none!important}}
-/* Proposal A: the countdown becomes a lively, growing game piece. */
-body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-scale:1;--phase-color:#21392f;--progress:100%}body[data-phase="warning"]{--digit-scale:1.14;--phase-color:#bd5c18}body[data-phase="urgent"]{--digit-scale:1.28;--phase-color:#cc3a32}body[data-phase="final"]{--digit-scale:1.42;--phase-color:#ce302c}body[data-phase="expired"]{--digit-scale:1.3;--phase-color:#ce302c}
-.brand{color:#f1d598;font-size:10px;font-weight:900;letter-spacing:.14em}h1{font-weight:700}.tile-wrap:before,.tile-wrap:after{content:"";position:absolute;inset:16px -10px -8px;border:1px solid #dfd6aa33;border-radius:24px;transform:rotate(-7deg);pointer-events:none}.tile-wrap:after{transform:rotate(6deg)}.tile{border-radius:24px;background:linear-gradient(135deg,#fffbed,#f9f1d9);border:2px solid #fff7d6;box-shadow:0 13px 0 #a89a73,0 25px 45px #0006;overflow:hidden}.tile:before{content:"";position:absolute;bottom:0;left:0;height:7px;width:var(--progress);background:var(--phase-color);transition:width .2s linear,background .25s}.tile:active{transform:translateY(9px)}.engraving{top:17px;left:19px;color:#837959}.phase-label{position:absolute;right:18px;top:17px;font-size:10px;font-weight:900;color:var(--phase-color)}.digits{display:grid;place-items:center;letter-spacing:-.065em}#digit-face{display:block;line-height:1;transform:scale(var(--digit-scale));color:var(--phase-color);transition:transform .25s,color .25s}.tile[data-state="paused"] #digit-face{color:#2869a7}.guide{left:10px;right:10px;bottom:18px;font-size:10px}.tile[data-state="expired"] .guide{font-size:24px;font-weight:900;bottom:12px;color:#c63830}.tile[data-state="expired"]{background:linear-gradient(135deg,#ffe6be,#ffc8ab)}.status{font-size:16px;font-weight:900;color:#f8ecd0}.sound-cue{font-size:10px;color:#b9cbb5;margin:10px 0 0;letter-spacing:.08em}.rhythm{display:flex;justify-content:center;gap:7px;margin-top:14px}.rhythm span{width:24px;height:5px;border-radius:8px;background:#eee2bc55}.rhythm span:nth-child(2){background:#e5a04d}.rhythm span:nth-child(3){background:#e96743}.rhythm span:nth-child(4){background:#dd3534}.turn-banner{position:absolute;left:0;right:0;top:-49px;color:#f7e9bc;font-size:18px;font-weight:900;pointer-events:none;opacity:0}.tile-wrap{isolation:isolate}.tile-wrap:before,.tile-wrap:after{z-index:-1}.corner{background:#14372cdd}.surface-hint{font-size:10px}body[data-phase="final"] .tile{animation:countdown-pulse .6s ease-in-out infinite}body[data-phase="expired"] .tile{border-color:#f9a761}@keyframes countdown-pulse{50%{box-shadow:0 13px 0 #a89a73,0 0 0 7px #ed805633,0 25px 45px #0006}}
-@media(max-height:500px){.sound-cue,.rhythm{display:none}.turn-banner{top:-22px;font-size:12px}.guide{bottom:12px;font-size:9px}.tile[data-state="expired"] .guide{font-size:18px;bottom:8px}.phase-label,.engraving{top:10px;font-size:9px}}
+/* The number leads; turns are felt through colour, movement and sound. */
+body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--turn-color:#21392f;--digit-scale:1;--phase-color:var(--turn-color);--progress:100%}body[data-turn="1"]{--turn-color:#24659a}body[data-turn="2"]{--turn-color:#9c6a0c}body[data-turn="3"]{--turn-color:#b43d35}body[data-phase="warning"]{--digit-scale:1.14;--phase-color:#bd5c18}body[data-phase="urgent"]{--digit-scale:1.28;--phase-color:#cc3a32}body[data-phase="final"]{--digit-scale:1.42;--phase-color:#ce302c}body[data-phase="expired"]{--digit-scale:1.3;--phase-color:#ce302c}
+.tile-wrap{margin:0 auto;isolation:isolate}.tile-wrap:before,.tile-wrap:after{content:"";position:absolute;inset:16px -10px -8px;border:1px solid #dfd6aa33;border-radius:24px;transform:rotate(-7deg);pointer-events:none;z-index:-1}.tile-wrap:after{transform:rotate(6deg)}.tile{border-radius:24px;background:linear-gradient(135deg,#fffbed,#f9f1d9);border:2px solid #fff7d6;border-top:3px solid var(--turn-color);box-shadow:0 13px 0 #a89a73,0 25px 45px #0006;overflow:hidden}.tile:before{content:"";position:absolute;bottom:0;left:0;height:7px;width:var(--progress);background:var(--phase-color);transition:width .2s linear,background .25s}.tile:active{transform:translateY(9px)}.player-marker{position:absolute;right:18px;top:15px;font-size:14px;font-weight:900;color:var(--turn-color)}.digits{display:grid;place-items:center;letter-spacing:-.065em}#digit-face{display:block;line-height:1;transform:scale(var(--digit-scale));color:var(--phase-color);transition:transform .25s,color .25s}.tile[data-state="paused"] #digit-face{color:#2869a7}.tile[data-state="expired"]{background:linear-gradient(135deg,#ffe6be,#ffc8ab);border-color:#f9a761}.corner{background:#14372cdd}body[data-phase="final"] .tile{animation:countdown-pulse .6s ease-in-out infinite}@keyframes countdown-pulse{50%{box-shadow:0 13px 0 #a89a73,0 0 0 7px #ed805633,0 25px 45px #0006}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;pointer-events:none}
+@media(max-height:500px){.tile-wrap{margin:0 auto}.player-marker{top:10px;font-size:9px}}
+.feedback-hint{position:fixed;left:max(18px,env(safe-area-inset-left));right:80px;bottom:max(25px,env(safe-area-inset-bottom));margin:0;font-size:10px;line-height:1.5;text-align:left;color:#9cb1a3;pointer-events:none}@media(max-height:500px){.feedback-hint{bottom:18px;font-size:9px}}
 </style>
 </head>
-<body data-variant="A"><main>
-<header><p class="brand">エイヤーブラウン</p><h1>ラミーキューブ ターンタイマー</h1></header>
-<div class="tile-wrap"><div class="turn-banner" id="turn-banner" aria-hidden="true"></div><button type="button" class="tile" id="tile" aria-label="プレイヤー1のターンを開始"><span class="engraving" lang="en">RUMMY</span><span class="phase-label" id="phase-label">さあ、はじめよう</span><span class="digits" id="digits"><span id="digit-face">1:00</span></span><span class="guide" id="guide">タップでスタート</span></button></div>
-<p class="status" id="status" role="status" aria-live="polite"></p>
-<div class="rhythm" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="sound-cue">♪ タップでピローン、ラスト5秒でビープ</p>
-<p class="surface-hint">画面をタップで、次のプレイヤーへ</p>
+<body><main>
+<h1 class="sr-only">ラミーキューブ ターンタイマー</h1>
+<div class="tile-wrap"><button type="button" class="tile" id="tile" aria-label="プレイヤー1のターンを開始"><span class="player-marker" id="player-marker" aria-hidden="true"></span><span class="digits" id="digits"><span id="digit-face">1:00</span></span></button></div>
+<p class="status sr-only" id="status" role="status" aria-live="polite"></p>
+<p class="feedback-hint" id="feedback-hint">気になるところは ⚙ から報告できます</p>
 </main>
 <div id="controls"><button type="button" class="corner" id="pause" aria-label="一時停止" hidden>❚❚</button><button type="button" class="corner" id="settings-open" aria-label="設定を開く" aria-haspopup="dialog">⚙</button><button type="button" class="corner" id="reset" aria-label="リセット" title="リセット">↺</button></div>
 <dialog id="settings-dialog" aria-labelledby="sheet-title"><div class="sheet-head"><h2 id="sheet-title">設定</h2><button type="button" class="sheet-close" id="settings-close" aria-label="設定を閉じる">×</button></div>
@@ -39,7 +40,7 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
 </section><footer><p>画面をタップすると、次の人のターンが始まります。</p><p>左上の ❚❚ でひと休み。もう一度押すと再開します。</p><p>設定を開いている間もタイマーは進みます。</p><p>音が出せる環境で、端末の音量を調整してお使いください。</p></footer>
 <div id="feedback-slot" style="margin-top:20px;--kininaru-accent:#e8d7a9"></div>
 </dialog>
-<script src="https://kininaru.zou3tokirin3.workers.dev/widget/v1.js" defer data-app="rummikub-timer" data-version="1.0.2" data-entry="slot" data-slot="#feedback-slot" data-history="dialog" data-theme="dark" data-lang="ja"></script>
+<script src="https://kininaru.zou3tokirin3.workers.dev/widget/v1.js" defer data-app="rummikub-timer" data-version="1.1.0" data-entry="slot" data-slot="#feedback-slot" data-history="dialog" data-theme="dark" data-lang="ja"></script>
 <script>
 (() => {
   const defaults = { limit: 60, players: 0, tick: true, penalty: true, voice: true };
@@ -128,15 +129,15 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
     $('digit-face').textContent = sec < 60 ? String(sec) : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     const phase = state === 'expired' ? 'expired' : state !== 'running' ? 'calm' : sec <= 5 ? 'final' : sec <= 10 ? 'urgent' : sec <= 30 ? 'warning' : 'calm';
     document.body.dataset.phase = phase;
+    document.body.dataset.turn = String(turnActive ? (settings.players ? cur : turnNumber % 4) : 0);
+    $('player-marker').textContent = turnActive && settings.players ? `P${cur + 1}` : '';
     document.body.style.setProperty('--progress', `${remain / settings.limit * 100}%`);
-    $('phase-label').textContent = { calm: 'マイペースで', warning: 'あと半分！', urgent: 'ラストスパート', final: 'あと少し！', expired: '次の人へバトン' }[phase];
     if (sec !== previousVisualSecond && state === 'running' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $('digit-face').animate([{ translate: '0 0' }, { translate: '0 -5%' }, { translate: '0 0' }], { duration: 320, easing: 'ease-out' });
     }
     previousVisualSecond = sec;
     $('tile').dataset.state = state;
     $('tile').dataset.tone = state === 'paused' ? '' : sec <= 10 ? 'danger' : sec <= 30 ? 'warning' : '';
-    $('guide').textContent = { idle: 'タップでスタート', running: 'タップで次のプレイヤー', paused: '一時停止中', expired: 'タイム！' }[state];
     $('tile').setAttribute('aria-label', turnActive ? '次のプレイヤーのターンを開始' : '最初のターンを開始');
     $('pause').hidden = !['running', 'paused'].includes(state);
     $('pause').textContent = state === 'paused' ? '▶' : '❚❚';
@@ -156,10 +157,7 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
     // Commit the turn and its visible result before any optional device API.
     $('tile').classList.remove('shake'); render();
     releaseWake(); cancelSpeech(); unlock(); pass(); say(settings.players ? `プレイヤー${cur + 1}、どうぞ` : 'スタート'); requestWake();
-    $('turn-banner').textContent = settings.players ? `プレイヤー${cur + 1}、どうぞ！` : '次の人、どうぞ！';
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      $('turn-banner').getAnimations().forEach((animation) => { animation.cancel(); });
-      $('turn-banner').animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0', offset: .15 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 1000 });
       $('tile').animate([{ translate: '0 8px' }, { translate: '0 -3px' }, { translate: '0 0' }], { duration: 280 });
     }
   }
@@ -187,9 +185,33 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
   function isTurnTarget(target) {
     return target instanceof Element && !$('settings-dialog').open && !target.closest('#controls, dialog, kininaru-box');
   }
-  // iOS may omit the compatibility click after a touch. Complete real taps
-  // directly, then consume their click so a gesture never advances twice.
-  let touchStart, touchClick;
+  // WebKit can deliver pointerup without click. Finish a valid
+  // release directly, then consume its click so a gesture never advances twice.
+  let touchStart, pointerStart, gestureClick;
+  document.addEventListener('pointerdown', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('#controls button, #settings-dialog button') : null;
+    const valid = button || (event.pointerType !== 'touch' && isTurnTarget(event.target));
+    pointerStart = event.isPrimary && event.button === 0 && valid
+      ? { x: event.clientX, y: event.clientY, id: event.pointerId, button } : undefined;
+  });
+  document.addEventListener('pointermove', (event) => {
+    if (pointerStart && event.pointerId === pointerStart.id && Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 12) pointerStart = undefined;
+  });
+  document.addEventListener('pointercancel', () => { pointerStart = undefined; });
+  document.addEventListener('pointerup', (event) => {
+    const start = pointerStart; pointerStart = undefined;
+    if (!start || event.pointerId !== start.id || event.button !== 0
+      || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return;
+    if (start.button) {
+      if (!start.button.contains(event.target)) return;
+      start.button.click();
+      gestureClick = { target: start.button, time: event.timeStamp, x: event.clientX, y: event.clientY, control: true };
+      return;
+    }
+    if (!isTurnTarget(event.target)) return;
+    gestureClick = { target: event.target, time: event.timeStamp, x: event.clientX, y: event.clientY };
+    next();
+  });
   document.addEventListener('touchstart', (event) => {
     touchStart = event.touches.length === 1 && isTurnTarget(event.target)
       ? { x: event.touches[0].clientX, y: event.touches[0].clientY, target: event.target } : undefined;
@@ -200,14 +222,17 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
     const end = event.changedTouches?.[0];
     if (!start || event.touches.length || !end || !isTurnTarget(event.target)
       || Math.hypot(end.clientX - start.x, end.clientY - start.y) > 12) return;
-    touchClick = { target: event.target, time: event.timeStamp };
+    gestureClick = { target: event.target, time: event.timeStamp, x: end.clientX, y: end.clientY };
     next();
   }, { passive: true });
   document.addEventListener('click', (event) => {
-    const pairedTouch = touchClick && event.detail !== 0 && event.timeStamp - touchClick.time < 750
-      && (touchClick.target === event.target || touchClick.target.contains(event.target) || event.target.contains?.(touchClick.target));
-    touchClick = undefined;
-    if (!pairedTouch && isTurnTarget(event.target)) next();
+    const gesture = gestureClick;
+    const pairedGesture = gesture && event.detail !== 0 && event.timeStamp - gesture.time < 750
+      && (gesture.target === event.target || gesture.target.contains(event.target) || event.target.contains?.(gesture.target)
+        || Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= 12);
+    if (event.detail !== 0) gestureClick = undefined;
+    if (pairedGesture) { if (gesture.control) event.stopImmediatePropagation(); return; }
+    if (isTurnTarget(event.target)) next();
   }, { capture: true });
   $('reset').addEventListener('click', reset);
   $('settings-open').addEventListener('click', () => $('settings-dialog').showModal());

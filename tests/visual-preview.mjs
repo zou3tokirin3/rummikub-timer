@@ -3,7 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { webkit, devices } from 'playwright';
 
-const variant = process.env.VARIANT || 'preview';
+const variant = process.env.VARIANT || 'final';
 const dir = `/tmp/rummikub-fun/${variant}`;
 await mkdir(dir, { recursive: true });
 const remote = process.env.TIMER_URL;
@@ -15,7 +15,7 @@ if (server) await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve
 const url = remote || `http://127.0.0.1:${server.address().port}`;
 const browser = await webkit.launch();
 try {
-  const page = await browser.newPage({ ...devices['iPhone SE'], viewport: { width: 375, height: 812 } });
+  const page = await browser.newPage({ ...devices['iPhone SE'], viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => {
     localStorage.setItem('rkTimer', JSON.stringify({ limit: 60, players: 4, tick: true, voice: false, penalty: true }));
     window.fakeNow = 100000; Date.now = () => window.fakeNow;
@@ -34,21 +34,36 @@ try {
   await page.locator('#tile').tap();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${dir}/375-running.png` });
-  await page.evaluate(() => { window.fakeNow += 55000; window.timerTick(); });
-  await page.waitForTimeout(160);
+  for (const [seconds, phase, scale] of [[30, 'warning', '1.14'], [20, 'urgent', '1.28'], [5, 'final', '1.42']]) {
+    await page.evaluate((step) => { window.fakeNow += step * 1000; window.timerTick(); }, seconds);
+    assert.equal(await page.locator('body').getAttribute('data-phase'), phase);
+    assert.equal(await page.locator('body').evaluate((body) => getComputedStyle(body).getPropertyValue('--digit-scale')), scale);
+  }
+  await page.waitForTimeout(320);
   await page.screenshot({ path: `${dir}/375-five-seconds.png` });
   await page.evaluate(() => { window.fakeNow += 5000; window.timerTick(); });
+  assert.equal(await page.locator('#tile').evaluate((tile) => tile.classList.contains('shake')), true);
   await page.waitForTimeout(160);
   await page.screenshot({ path: `${dir}/375-expired.png` });
   await page.locator('#tile').tap();
   await page.waitForTimeout(100);
   await page.screenshot({ path: `${dir}/375-handoff.png` });
   assert.match(await page.locator('#status').textContent(), /プレイヤー2/);
+  assert.equal(await page.locator('#player-marker').textContent(), 'P2');
   // Check every second at narrow phone, phone, landscape and desktop widths.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[320, 568], [375, 812], [812, 375], [1280, 900]]) {
     await page.setViewportSize({ width, height });
     await page.locator('#tile').tap();
+    assert.equal(await page.evaluate(() => {
+      const hint = document.getElementById('feedback-hint').getBoundingClientRect();
+      const targets = [document.getElementById('tile'), ...document.querySelectorAll('.corner:not([hidden])')];
+      return hint.left >= 0 && hint.right <= innerWidth && hint.top >= 0 && hint.bottom <= innerHeight
+        && targets.every((element) => {
+          const rect = element.getBoundingClientRect();
+          return hint.right <= rect.left || hint.left >= rect.right || hint.bottom <= rect.top || hint.top >= rect.bottom;
+        });
+    }), true, `${width}x${height}: feedback hint stays clear of tile and controls`);
     for (let sec = 60; sec >= 0; sec--) {
       if (sec < 60) await page.evaluate(() => { window.fakeNow += 1000; window.timerTick(); });
       const fits = await page.evaluate(() => {

@@ -27,5 +27,7 @@ jobs:
         if: always()
         with:
           name: timer-screenshots
-          path: /tmp/rummikub-shots
+          path: |
+            /tmp/rummikub-shots
+            /tmp/rummikub-fun/final
           if-no-files-found: ignore
