@@ -200,7 +200,7 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
       && (touchClick.target === event.target || touchClick.target.contains(event.target) || event.target.contains?.(touchClick.target));
     touchClick = undefined;
     if (!pairedTouch && isTurnTarget(event.target)) next();
-  });
+  }, { capture: true });
   $('reset').addEventListener('click', reset);
   $('settings-open').addEventListener('click', () => $('settings-dialog').showModal());
   $('settings-close').addEventListener('click', () => $('settings-dialog').close());

@@ -19,9 +19,11 @@ pnpm run test
 
 `check` は HTML 内の JavaScript を取り出して Biome と `new Function()` で検査します。`test` は Chromium で時刻と音声・効果音APIをスタブし、操作・絶対時刻・設定・数字の収まりを検証します。スクリーンショットは `/tmp/rummikub-shots/` に保存します。
 
-`test:interaction` は iPhone SE 相当の WebKit（タッチ）と Chromium（クリック）で、本物の公開 kininaru script を読み込み、交代とパス音の回数を検証します。設定・報告画面を閉じた後、一時停止後、時間切れ後、横画面、互換 click が届かない場合も含みます。`TIMER_URL=https://rummikub-timer.zou3tokirin3.workers.dev pnpm run test:interaction` で公開版にも同じ確認を行えます。報告の送信はしません。
+`test:interaction` は Mac 相当の Chromium・WebKit（マウス）と iPhone SE 相当の WebKit（タッチ）で、本物の公開 kininaru script を読み込み、交代とパス音の回数を検証します。設定・報告画面を閉じた後、一時停止後、時間切れ後、横画面、途中の要素で click の伝播が止まる場合、互換 click が届かない場合も含みます。報告の送信はしません。`TIMER_BROWSER=Mac pnpm run test:interaction` で Mac WebKit だけ確認できます。
 
-交代はタッチ完了でも処理し、その後の互換 click を1回だけ除外します。click のみに依存した旧実装では、iOS で互換 click が届かない場合に交代できませんでした。通常操作での公開版の不具合は自動検証では再現できていないため、この変更は当該経路への対策です。
+交代の click は capture フェーズで受け、途中の要素に伝播を止められても反応します。タッチ完了でも処理し、その後の互換 click を1回だけ除外します。旧実装ではこれらの経路で交代できませんでした。通常操作での公開版の不具合は自動検証では再現できていないため、owner の Mac で起きた原因は未確定です。
+
+push と pull request では GitHub Actions が `pnpm run check` と `pnpm run test` を実行します。Chromium・デスクトップ WebKit・iPhone WebKit の3環境で、実際のクリック／タップを使います。
 
 仕様原文は [docs/spec.md](docs/spec.md) にあります。「のこり30秒」は60秒設定だけで読み上げます。プレイヤー数の変更は進行をリセットし、次のタップがプレイヤー1になります。横画面では数字も画面の高さに合わせて縮めます。
 
@@ -36,3 +38,5 @@ pnpm run test
 GitHub: https://github.com/zou3tokirin3/rummikub-timer
 
 `pnpm exec wrangler deploy` で静的アセットだけの Worker を公開します。Wrangler は `scripts/prepare-assets.mjs` で `index.html` だけを `.deploy/` にコピーして配信します。開発用ファイルや秘密の値は配信しません。認証はローカルの Wrangler ログインを使い、GitHub Actions による自動公開は設定していません。kininaru の許可オリジンは `https://rummikub-timer.zou3tokirin3.workers.dev` です。
+
+手動公開は `pnpm run check && pnpm run test && pnpm exec wrangler deploy && pnpm run test:prod` の順に実行してください。`test:prod` は公開 URL を開き、本物の kininaru script の読み込み・交代・パス音（AudioContext スタブ）を3環境で確認します。失敗時は公開成功とみなさず、ログに出た環境と操作を調べてください。`TIMER_URL=<preview URL> pnpm run test:prod` ならプレビューにも同じ確認を実行できます。

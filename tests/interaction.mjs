@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { chromium, webkit, devices } from 'playwright';
 
 // Real deployed kininaru script, real browser input; only device APIs are stubbed.
-const remote = process.env.TIMER_URL;
+const remote = process.env.TIMER_URL || (process.argv.includes('--prod') ? 'https://rummikub-timer.zou3tokirin3.workers.dev' : null);
 const server = remote ? null : createServer(async (_req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.end(await readFile(process.env.TIMER_HTML || new URL('../index.html', import.meta.url)));
@@ -13,9 +13,11 @@ if (server) await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve
 const url = remote || `http://127.0.0.1:${server.address().port}`;
 try {
   for (const [name, engine, options] of [
+    ['Chromium', chromium, devices['Desktop Chrome']],
+    ['Mac WebKit', webkit, devices['Desktop Safari']],
     ['iPhone WebKit', webkit, devices['iPhone SE']],
-    ['Chromium', chromium, { viewport: { width: 375, height: 812 } }],
   ]) {
+    if (process.env.TIMER_BROWSER && !name.toLowerCase().includes(process.env.TIMER_BROWSER.toLowerCase())) continue;
     const browser = await engine.launch();
     try {
       const page = await browser.newPage(options);
@@ -92,6 +94,13 @@ try {
       await activate(page.locator('#digits'));
       await expectTurn();
       await at(90, 300);
+      await expectTurn();
+      console.log(`${name}: normal clicks/taps, modal close, pause, expiry and landscape passed at ${url}`);
+      // A page/widget listener must not swallow the table click on its bubble path.
+      await page.evaluate(() => {
+        document.querySelector('main').addEventListener('click', (event) => event.stopPropagation(), { once: true });
+      });
+      await activate(page.locator('#tile'));
       await expectTurn();
       // Reproduce the missing compatibility click path without mocking touch.
       // A capturing listener drops only the click; native touchend must still pass.
