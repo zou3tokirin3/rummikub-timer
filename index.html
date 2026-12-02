@@ -39,7 +39,7 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
 </section><footer><p>画面をタップすると、次の人のターンが始まります。</p><p>左上の ❚❚ でひと休み。もう一度押すと再開します。</p><p>設定を開いている間もタイマーは進みます。</p><p>音が出せる環境で、端末の音量を調整してお使いください。</p></footer>
 <div id="feedback-slot" style="margin-top:20px;--kininaru-accent:#e8d7a9"></div>
 </dialog>
-<script src="https://kininaru.zou3tokirin3.workers.dev/widget/v1.js" defer data-app="rummikub-timer" data-version="1.0.1" data-entry="slot" data-slot="#feedback-slot" data-history="dialog" data-theme="dark" data-lang="ja"></script>
+<script src="https://kininaru.zou3tokirin3.workers.dev/widget/v1.js" defer data-app="rummikub-timer" data-version="1.0.2" data-entry="slot" data-slot="#feedback-slot" data-history="dialog" data-theme="dark" data-lang="ja"></script>
 <script>
 (() => {
   const defaults = { limit: 60, players: 0, tick: true, penalty: true, voice: true };
@@ -59,34 +59,41 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
   motionPreference.addEventListener('change', () => {
     if (motionPreference.matches) document.getAnimations().forEach((animation) => { animation.cancel(); });
   });
-  let state = 'idle', cur = 0, turnActive = false, remain = settings.limit, endAt = 0, lastSec = settings.limit;
+  let state = 'idle', cur = 0, turnActive = false, turnNumber = 0, remain = settings.limit, endAt = 0, lastSec = settings.limit;
   let audio, voices = [], wake, wakeGeneration = 0, previousVisualSecond;
-  const speech = window.speechSynthesis;
-  function refreshVoices() { voices = speech?.getVoices() || []; }
+  let speech;
+  try { speech = window.speechSynthesis; } catch { /* Speech is optional. */ }
+  function cancelSpeech() { try { speech?.cancel(); } catch { /* Device speech may be unavailable. */ } }
+  function refreshVoices() { try { voices = speech?.getVoices() || []; } catch { voices = []; } }
   refreshVoices();
-  speech?.addEventListener('voiceschanged', refreshVoices);
+  try { speech?.addEventListener('voiceschanged', refreshVoices); } catch { /* Voice discovery is optional. */ }
   function say(text) {
+    try {
     if (!settings.voice || !speech || !window.SpeechSynthesisUtterance) return;
-    speech.cancel();
+    cancelSpeech();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'ja-JP'; utterance.volume = 1; utterance.rate = 1;
     const voice = voices.find((v) => /^ja(-|_)/i.test(v.lang) || /Japanese/i.test(v.name));
     if (voice) utterance.voice = voice;
     speech.speak(utterance);
+    } catch { /* Speech must never interrupt a turn. */ }
   }
   let unlocked = false;
   function unlock() {
-    if (unlocked) return;
+    if (unlocked) {
+      try { if (audio?.state === 'suspended') audio.resume()?.catch(() => {}); } catch { /* Interrupted audio is optional. */ }
+      return;
+    }
     unlocked = true;
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!audio && Audio) audio = new Audio();
       audio?.resume()?.catch(() => {});
     } catch { /* Audio support is optional. */ }
-    if (speech && window.SpeechSynthesisUtterance) {
-      speech.cancel();
+    try { if (speech && window.SpeechSynthesisUtterance) {
+      cancelSpeech();
       const silent = new SpeechSynthesisUtterance(' '); silent.volume = 0; silent.lang = 'ja-JP'; speech.speak(silent);
-    }
+    } } catch { /* Unlocking speech must never interrupt a turn. */ }
   }
   // Touch activation is reliable at touchend/click on iOS, rather than pointerdown.
   document.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'touch') unlock(); }, { once: true });
@@ -109,8 +116,8 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
   }
   async function requestWake() {
     const generation = ++wakeGeneration;
-    if (!navigator.wakeLock || document.hidden) return;
     try {
+      if (!navigator.wakeLock || document.hidden) return;
       const lock = await navigator.wakeLock.request('screen');
       if (generation !== wakeGeneration || state !== 'running') { await lock.release(); return; }
       wake = lock;
@@ -134,20 +141,21 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
     $('pause').hidden = !['running', 'paused'].includes(state);
     $('pause').textContent = state === 'paused' ? '▶' : '❚❚';
     $('pause').setAttribute('aria-label', state === 'paused' ? '再開' : '一時停止');
-    const status = state === 'expired' ? `時間切れ${settings.penalty ? ' · 山から3枚ペナルティ' : ''}` : turnActive ? (settings.players ? `▶ プレイヤー${cur + 1} の番` : '▶ 次のプレイヤー') : '';
+    const status = state === 'expired' ? `時間切れ${settings.penalty ? ' · 山から3枚ペナルティ' : ''}` : turnActive ? (settings.players ? `▶ プレイヤー${cur + 1} の番` : `▶ 次のプレイヤー · ${turnNumber}ターン目`) : '';
     if ($('status').textContent !== status) $('status').textContent = status;
     document.querySelectorAll('.chip').forEach((chip) => { chip.setAttribute('aria-pressed', String(settings[chip.parentElement.dataset.setting] === Number(chip.dataset.value))); });
     document.querySelectorAll('[data-toggle]').forEach((button) => { button.setAttribute('aria-checked', String(settings[button.dataset.toggle])); });
   }
   function reset() {
-    state = 'idle'; cur = 0; turnActive = false; remain = settings.limit; lastSec = remain;
-    speech?.cancel(); releaseWake(); $('tile').classList.remove('shake'); render();
+    state = 'idle'; cur = 0; turnActive = false; turnNumber = 0; remain = settings.limit; lastSec = remain;
+    $('tile').classList.remove('shake'); render(); cancelSpeech(); releaseWake();
   }
   function next() {
-    unlock(); releaseWake(); speech?.cancel();
     if (turnActive && settings.players) cur = (cur + 1) % settings.players;
-    turnActive = true; remain = settings.limit; lastSec = remain; endAt = Date.now() + remain * 1000; state = 'running';
-    $('tile').classList.remove('shake'); pass(); say(settings.players ? `プレイヤー${cur + 1}、どうぞ` : 'スタート'); requestWake(); render();
+    turnActive = true; turnNumber++; remain = settings.limit; lastSec = remain; endAt = Date.now() + remain * 1000; state = 'running';
+    // Commit the turn and its visible result before any optional device API.
+    $('tile').classList.remove('shake'); render();
+    releaseWake(); cancelSpeech(); unlock(); pass(); say(settings.players ? `プレイヤー${cur + 1}、どうぞ` : 'スタート'); requestWake();
     $('turn-banner').textContent = settings.players ? `プレイヤー${cur + 1}、どうぞ！` : '次の人、どうぞ！';
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $('turn-banner').getAnimations().forEach((animation) => { animation.cancel(); });
@@ -210,7 +218,7 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
     event.stopPropagation(); unlock();
     if (state === 'running') {
       tick(); if (state !== 'running') return;
-      remain = Math.ceil(remain); state = 'paused'; speech?.cancel(); releaseWake();
+      remain = Math.ceil(remain); state = 'paused'; cancelSpeech(); releaseWake();
     } else if (state === 'paused') { endAt = Date.now() + remain * 1000; lastSec = remain; state = 'running'; requestWake(); }
     render();
   });
@@ -221,7 +229,7 @@ body{background:radial-gradient(circle at 50% 40%,#275b47,#102e28 70%);--digit-s
       if (settings[key] === value) return;
       settings[key] = value; reset();
     }
-    else if (toggle) { const key = toggle.dataset.toggle; settings[key] = !settings[key]; if (key === 'voice' && !settings.voice) speech?.cancel(); }
+    else if (toggle) { const key = toggle.dataset.toggle; settings[key] = !settings[key]; if (key === 'voice' && !settings.voice) cancelSpeech(); }
     else return;
     try { localStorage.setItem('rkTimer', JSON.stringify(settings)); } catch { /* Private browsing can deny writes. */ }
     render();
