@@ -1,6 +1,6 @@
 # ラミーキューブ ターンタイマー
 
-案Aをもとに、数字を主役にしたシンプルな画面です。数字の跳ね・30秒/10秒/5秒での拡大・残量バー・時間切れの揺れ・交代時のタイルの跳ね返りを残しています。`prefers-reduced-motion` では動かしません。
+画面の大きさに合わせて数字が伸びるタイマーです。数字の跳ね・30秒/10秒/5秒での拡大・残量バー・時間切れの揺れ・交代時のタイルの跳ね返りを残しています。`prefers-reduced-motion` では動かしません。
 
 画面の文字は残り時間、人数ONのときの `P1`〜`P4`、画面下の控えめな「気になるところは ⚙ から報告できます」です。案内文はクリックを受け取らず、押した場所でも通常どおり交代します。名前の帯・「タイム！」・ミニガイド・見出し・その他の説明文・長いステータス表示は画面から外しました。設定ダイアログ内の文章と、読み上げ用の状態説明は残しています。人数OFFでも、最初のタップから数字とタイルの縁の色が変わり、動きとパス音で交代を知らせます。
 
@@ -35,7 +35,7 @@ push と pull request では GitHub Actions が `pnpm run check` と `pnpm run t
 
 実機の iOS Safari の音声出力と Wake Lock、音量の聞こえ方は自動テストの対象外です。端末の音量設定と音声の対応状況によります。
 
-バージョンは `1.1.0` です。1分以上は `1:00`、1分未満は秒だけ（`45`、`5`、`0`）を表示します。表示枠は固定して中央に揃え、数字自体は残り時間に合わせて大きくなります。外部依存は Google Fonts と kininaru の script です。設定ダイアログの説明の下に「不具合・気になる所を送る」の入口を置き、暗色テーマと `data-history="dialog"` を使っています。kininaru が読めないオフライン環境でも、タイマーは動作します。
+バージョンは `1.2.0` です。1分以上は `1:00`、1分未満は秒だけ（`45`、`5`、`0`）を表示します。表示枠は固定して中央に揃え、数字自体は残り時間に合わせて大きくなります。外部依存は Google Fonts と kininaru の script です。設定ダイアログの説明の下に「不具合・気になる所を送る」の入口を置き、暗色テーマと `data-history="dialog"` を使っています。kininaru が読めないオフライン環境でも、タイマーは動作します。
 
 公開URLのオリジンは kininaru の `ALLOWED_ORIGINS` に登録済みです。ローカルの確認では送信せず、入口と報告画面を開くところまで検証します。`pnpm run test` は外部 script を遮断したタイマーの確認に加え、公開中の kininaru script を取得して画面の組み合わせを検証するため、実行時にネット接続が必要です。
 
@@ -46,3 +46,7 @@ GitHub: https://github.com/zou3tokirin3/rummikub-timer
 `pnpm exec wrangler deploy` で静的アセットだけの Worker を公開します。Wrangler は `scripts/prepare-assets.mjs` で `index.html` だけを `.deploy/` にコピーして配信します。開発用ファイルや秘密の値は配信しません。認証はローカルの Wrangler ログインを使い、GitHub Actions による自動公開は設定していません。kininaru の許可オリジンは `https://rummikub-timer.zou3tokirin3.workers.dev` です。
 
 手動公開は `pnpm run check && pnpm run test && pnpm exec wrangler deploy && pnpm run test:prod` の順に実行してください。`test:prod` は公開 URL を開き、本物の kininaru script の読み込み・交代・パス音（AudioContext スタブ）を3環境で確認します。失敗時は公開成功とみなさず、ログに出た環境と操作を調べてください。`TIMER_URL=<preview URL> pnpm run test:prod` ならプレビューにも同じ確認を実行できます。
+
+数字はスマホ縦持ちではタイル幅の39%で、タイル幅は `min(92vw, 520px, (100dvh - 190px) * 1.12)`。縦横比13:10以上は横長のタイル（1.65:1）に切り替え、幅を `min(100vw - 64px, 1100px, (100dvh - 190px) * 1.65)`、数字を幅の30%にします。1546×868では通常330px。上下には操作ボタンと報告案内の余白を確保します。終盤の段階拡大・色・動きは従来どおりです。
+
+`tests/responsive-layout.mjs` は375×667・320×568・1546×868・812×375で、ChromiumとWebKitの120〜0秒を検証します。数字・プレイヤー表示・操作の重なりとはみ出しを確認し、画面画像を `/tmp/rummikub-size/responsive/` に保存します。`pnpm run test` に含まれ、`TIMER_URL` で本番も検証できます。
