@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium, webkit } from 'playwright';
+import { cacheExternalResponses } from './network-cache.mjs';
+import { installSilentDevices } from './silent-devices.mjs';
 
 const variant = 'responsive';
 const dir = `/tmp/rummikub-size/${variant}`;
@@ -18,6 +20,8 @@ try {
     try {
       for (const [width, height] of [[375, 667], [320, 568], [1546, 868], [812, 375]]) {
         const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
+        if (!process.env.TIMER_URL) await cacheExternalResponses(page);
+        await page.addInitScript(installSilentDevices);
         await page.addInitScript(() => {
           localStorage.setItem('rkTimer', JSON.stringify({ limit: 120, players: 4, tick: false, voice: false }));
           window.fakeNow = 100000;
@@ -27,7 +31,7 @@ try {
         await page.goto(url);
         await page.evaluate(() => document.fonts.ready);
         await page.locator('#tile').click();
-        await page.waitForTimeout(1200);
+        await page.waitForFunction(() => document.getElementById('tile').dataset.state === 'running');
         await page.emulateMedia({ reducedMotion: 'reduce' });
         for (let sec = 120; sec >= 0; sec--) {
           if (sec < 120) await page.evaluate(() => { window.fakeNow += 1000; window.timerTick(); });

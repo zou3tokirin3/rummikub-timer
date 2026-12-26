@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { cacheExternalResponses, stopExternalCache } from './network-cache.mjs';
 const browser = await chromium.launch();
 const shots = '/tmp/rummikub-shots';
 await mkdir(shots, { recursive: true });
 const widgetUrl = 'https://kininaru.zou3tokirin3.workers.dev/widget/v1.js';
 async function setup(saved, widgetSource) {
   const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
+  await cacheExternalResponses(page);
   await page.route(widgetUrl, (route) => widgetSource ? route.fulfill({ contentType: 'application/javascript', body: widgetSource }) : route.abort());
   await page.route('**/v1/items', (route) => { throw new Error(`Unexpected report submission: ${route.request().url()}`); });
   await page.addInitScript((value) => {
@@ -109,6 +111,9 @@ for (const [width, height] of [[375, 900], [812, 375], [1280, 900]]) {
   for (let sec = 120; sec >= 0; sec--) {
     if (sec < 120) await advance(page, 1);
     const metrics = await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
+      }
       const d = document.getElementById('digits');
       const a = d.getBoundingClientRect(), b = document.getElementById('tile').getBoundingClientRect();
       const range = document.createRange(); range.selectNodeContents(d);
@@ -163,6 +168,7 @@ const restored = await setup({ limit: 120, players: 4, tick: false, penalty: fal
 assert.equal(await restored.locator('#digits').textContent(), '2:00');
 await restored.locator('#tile').click(); await advance(restored, 90);
 assert.equal(await restored.evaluate(() => window.events.some((e) => e.speech === 'のこり30秒')), false);
+await stopExternalCache(restored);
 await restored.context().setOffline(true);
 await restored.reload();
 assert.equal(await restored.locator('#digits').textContent(), '2:00');

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { webkit, devices } from 'playwright';
+import { cacheExternalResponses } from './network-cache.mjs';
+import { installSilentDevices } from './silent-devices.mjs';
 
 const variant = process.env.VARIANT || 'final';
 const dir = `/tmp/rummikub-fun/${variant}`;
@@ -16,30 +18,30 @@ const url = remote || `http://127.0.0.1:${server.address().port}`;
 const browser = await webkit.launch();
 try {
   const page = await browser.newPage({ ...devices['iPhone SE'], viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
+  if (!remote) await cacheExternalResponses(page);
+  await page.addInitScript(installSilentDevices);
   await page.addInitScript(() => {
     localStorage.setItem('rkTimer', JSON.stringify({ limit: 60, players: 4, tick: true, voice: false, penalty: true }));
     window.fakeNow = 100000; Date.now = () => window.fakeNow;
     window.setInterval = (fn, ms) => { if (ms === 100) window.timerTick = fn; return 1; };
-    window.AudioContext = class {
-      currentTime = 0; destination = {};
-      resume() { return Promise.resolve(); }
-      createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }; }
-      createOscillator() { return { frequency: {}, connect() {}, start() {}, stop() {} }; }
-    };
-    Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, addEventListener() {}, getVoices: () => [], speak() {} } });
   });
   await page.goto(url);
   await page.waitForFunction(() => window.Kininaru);
   await page.evaluate(() => document.fonts.ready);
   await page.locator('#tile').tap();
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => document.getElementById('tile').dataset.state === 'running');
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    .map((animation) => animation.finished.catch(() => {}))));
   await page.screenshot({ path: `${dir}/375-running.png` });
   for (const [seconds, phase, scale] of [[30, 'warning', '1.14'], [20, 'urgent', '1.28'], [5, 'final', '1.42']]) {
     await page.evaluate((step) => { window.fakeNow += step * 1000; window.timerTick(); }, seconds);
     assert.equal(await page.locator('body').getAttribute('data-phase'), phase);
     assert.equal(await page.locator('body').evaluate((body) => getComputedStyle(body).getPropertyValue('--digit-scale')), scale);
   }
-  await page.waitForTimeout(320);
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    .map((animation) => animation.finished.catch(() => {}))));
   await page.screenshot({ path: `${dir}/375-five-seconds.png` });
   await page.evaluate(() => { window.fakeNow += 5000; window.timerTick(); });
   assert.equal(await page.locator('#tile').evaluate((tile) => tile.classList.contains('shake')), true);
