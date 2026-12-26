@@ -60,7 +60,7 @@ try {
   const failed = results.filter((result) => result.code !== 0 || result.signal);
   if (failed.length) {
     console.error(`Failed test jobs: ${failed.map((result) => `${result.name} (${result.signal || `exit ${result.code}`})`).join(', ')}`);
-    process.exitCode = 1;
+    process.exitCode = interrupted ? 130 : 1;
   } else if (!interrupted) {
     console.log(`All ${results.length} test jobs passed.`);
   }
