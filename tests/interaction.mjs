@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium, webkit, devices } from 'playwright';
+import { cacheExternalResponses } from './network-cache.mjs';
 
 // Real deployed kininaru script, real browser input; only device APIs are stubbed.
 const remote = process.env.TIMER_URL || (process.argv.includes('--prod') ? 'https://rummikub-timer.zou3tokirin3.workers.dev' : null);
@@ -21,6 +22,7 @@ try {
     const browser = await engine.launch();
     try {
       const page = await browser.newPage(options);
+      if (!remote) await cacheExternalResponses(page);
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       const installDeviceStubs = () => {
@@ -157,6 +159,7 @@ try {
       console.log(`${name}: ${turns} turns and pass sounds passed with real kininaru at ${url}`);
       for (const fault of ['speech', 'speech-runtime', 'audio', 'audio-resume', 'wake', 'players-off']) {
         const failurePage = await browser.newPage(options);
+        if (!remote) await cacheExternalResponses(failurePage);
         const failureErrors = [];
         failurePage.on('pageerror', (error) => failureErrors.push(error.message));
         await failurePage.addInitScript(installDeviceStubs);
