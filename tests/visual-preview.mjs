@@ -3,6 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { webkit, devices } from 'playwright';
 import { cacheExternalResponses } from './network-cache.mjs';
+import { installSilentDevices } from './silent-devices.mjs';
 
 const variant = process.env.VARIANT || 'final';
 const dir = `/tmp/rummikub-fun/${variant}`;
@@ -18,17 +19,11 @@ const browser = await webkit.launch();
 try {
   const page = await browser.newPage({ ...devices['iPhone SE'], viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
   if (!remote) await cacheExternalResponses(page);
+  await page.addInitScript(installSilentDevices);
   await page.addInitScript(() => {
     localStorage.setItem('rkTimer', JSON.stringify({ limit: 60, players: 4, tick: true, voice: false, penalty: true }));
     window.fakeNow = 100000; Date.now = () => window.fakeNow;
     window.setInterval = (fn, ms) => { if (ms === 100) window.timerTick = fn; return 1; };
-    window.AudioContext = class {
-      currentTime = 0; destination = {};
-      resume() { return Promise.resolve(); }
-      createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }; }
-      createOscillator() { return { frequency: {}, connect() {}, start() {}, stop() {} }; }
-    };
-    Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, addEventListener() {}, getVoices: () => [], speak() {} } });
   });
   await page.goto(url);
   await page.waitForFunction(() => window.Kininaru);
