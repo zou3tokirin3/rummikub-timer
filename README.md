@@ -43,9 +43,9 @@ push と pull request では GitHub Actions が `pnpm run check` と `pnpm run t
 
 GitHub: https://github.com/zou3tokirin3/rummikub-timer
 
-`pnpm exec wrangler deploy` で静的アセットだけの Worker を公開します。Wrangler は `scripts/prepare-assets.mjs` で `index.html` だけを `.deploy/` にコピーして配信します。開発用ファイルや秘密の値は配信しません。認証はローカルの Wrangler ログインを使い、GitHub Actions による自動公開は設定していません。kininaru の許可オリジンは `https://rummikub-timer.zou3tokirin3.workers.dev` です。
+`pnpm run deploy` で静的アセットだけの Worker を公開します。このコマンドは先に `pnpm run check` と `pnpm run test` を流し、1つでも失敗した時点で公開の段に進まずに止まります。Wrangler は `scripts/prepare-assets.mjs` で `index.html` だけを `.deploy/` にコピーして配信します。開発用ファイルや秘密の値は配信しません。認証はローカルの Wrangler ログインを使い、GitHub Actions による自動公開は設定していません。kininaru の許可オリジンは `https://rummikub-timer.zou3tokirin3.workers.dev` です。
 
-手動公開は `pnpm run check && pnpm run test && pnpm exec wrangler deploy && pnpm run test:prod` の順に実行してください。`test:prod` は公開 URL を開き、本物の kininaru script の読み込み・交代・パス音（AudioContext スタブ）を3環境で確認します。失敗時は公開成功とみなさず、ログに出た環境と操作を調べてください。`TIMER_URL=<preview URL> pnpm run test:prod` ならプレビューにも同じ確認を実行できます。
+手動公開は `pnpm run deploy` を実行してください。`check` → `test` → 公開 → `test:prod` の順に流れ、確認が1つでも落ちたら公開の段に進まずに止まります。`test:prod` は公開 URL を開き、本物の kininaru script の読み込み・交代・パス音（AudioContext スタブ）を3環境で確認します。失敗時は公開成功とみなさず、ログに出た環境と操作を調べてください。`TIMER_URL=<preview URL> pnpm run test:prod` ならプレビューにも同じ確認を実行できます。
 
 数字はスマホ縦持ちではタイル幅の39%で、タイル幅は `min(92vw, 520px, (100dvh - 190px) * 1.12)`。縦横比13:10以上は横長のタイル（1.65:1）に切り替え、幅を `min(100vw - 64px, 1100px, (100dvh - 190px) * 1.65)`、数字を幅の30%にします。1546×868では通常330px。上下には操作ボタンと報告案内の余白を確保します。終盤の段階拡大・色・動きは従来どおりです。
 
